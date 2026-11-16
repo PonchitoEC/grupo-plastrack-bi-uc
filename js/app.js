@@ -60,7 +60,9 @@ function renderKpis(passes) {
   passesProgress.parentElement.setAttribute("aria-valuenow", Math.round(passesCoverage * 100));
   document.querySelector("#kpi-passes-foot").textContent =
     `${new Intl.NumberFormat("es-EC", { maximumFractionDigits: 1 }).format(passesCoverage * 100)} % del total`;
-  selectionSummary.textContent = `${passes.length} de ${allPasses.length} pasadas seleccionadas`;
+  selectionSummary.textContent = selectedPass
+    ? `Pasada ${selectedPass.id} seleccionada · ${filteredPasses.length} ${filteredPasses.length === 1 ? "pasada filtrada" : "pasadas filtradas"}`
+    : `${passes.length} de ${allPasses.length} pasadas seleccionadas`;
 
   const metrics = [
     { selector: "#kpi-cloud", key: "nubosidad_pct", suffix: "%", sparklineSelector: "#kpi-cloud-sparkline", label: "nubosidad" },
@@ -205,6 +207,7 @@ function renderMap(passes) {
     });
     marker.on("click", () => {
       selectedPass = pass;
+      renderKpis([pass]);
       renderChart(filteredPasses, selectedPass);
       markerLayer.eachLayer(layer => {
         const selected = layer === marker;
@@ -390,6 +393,7 @@ async function loadPasses() {
 heatToggle.addEventListener("change", updateDashboard);
 chartReset.addEventListener("click", () => {
   selectedPass = null;
+  renderKpis(filteredPasses);
   renderChart(filteredPasses);
   markerLayer.eachLayer(marker => {
     marker.setStyle({ fillColor: "#e18268", radius: 6 });
