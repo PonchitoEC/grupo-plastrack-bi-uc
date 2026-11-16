@@ -164,7 +164,7 @@ function initializeChart() {
           callbacks: {
             title: items => {
               const date = timestampToDate(items[0].parsed.x);
-              return chartAggregationFilter.value === "month" && !selectedPass
+              return chartAggregationFilter.value === "month"
                 ? formatMonth(date.slice(0, 7))
                 : formatDate(date);
             },
@@ -185,7 +185,7 @@ function initializeChart() {
           grid: { display: false },
           border: { display: false },
           afterBuildTicks: axis => {
-            if (chartAggregationFilter.value === "month" && !selectedPass) {
+            if (chartAggregationFilter.value === "month") {
               axis.ticks = axis.chart.data.datasets[0].data.map(point => ({ value: point.x }));
             }
           },
@@ -194,7 +194,7 @@ function initializeChart() {
             font: { family: "DM Mono", size: 9 },
             callback: value => {
               const date = timestampToDate(value);
-              return chartAggregationFilter.value === "month" && !selectedPass
+              return chartAggregationFilter.value === "month"
                 ? formatMonth(date.slice(0, 7))
                 : formatDate(date);
             }
@@ -260,13 +260,18 @@ function renderMap(passes) {
 }
 
 function renderChart(passes, selection = null) {
-  const isMonthlyAverage = !selection && chartAggregationFilter.value === "month";
+  const isMonthlyAverage = chartAggregationFilter.value === "month";
+  const relevantPasses = selection
+    ? passes.filter(pass => pass.isla === selection.isla)
+    : passes;
   const visiblePasses = selection
-    ? [selection]
+    ? isMonthlyAverage
+      ? aggregateMonthlyPasses(relevantPasses)
+      : relevantPasses.slice().sort((first, second) => first.fecha.localeCompare(second.fecha))
     : isMonthlyAverage
-      ? aggregateMonthlyPasses(passes)
-      : passes.slice().sort((first, second) => first.fecha.localeCompare(second.fecha));
-  const dates = visiblePasses.map(pass => selection ? pass.fecha : pass.period ?? pass.fecha);
+      ? aggregateMonthlyPasses(relevantPasses)
+      : relevantPasses.slice().sort((first, second) => first.fecha.localeCompare(second.fecha));
+  const dates = visiblePasses.map(pass => pass.period ?? pass.fecha);
   chart.data.labels = visiblePasses.map(pass =>
     isMonthlyAverage ? formatMonth(pass.period) : formatDate(pass.fecha)
   );
@@ -279,6 +284,7 @@ function renderChart(passes, selection = null) {
       x: dateToTimestamp(pass.period ?? pass.fecha),
       y: pass[key]
     }));
+    dataset.pointRadius = visiblePasses.map(pass => selection?.id === pass.id ? 6 : 3);
     dataset.hidden = chartSeriesFilter.value !== "both" && chartSeriesFilter.value !== selectorValue;
     dataset.periodCounts = isMonthlyAverage ? visiblePasses.map(pass => pass.count) : [];
   }
@@ -287,17 +293,17 @@ function renderChart(passes, selection = null) {
     "aria-label",
     dates.length
       ? selection
-        ? `Gráfico de ${selectedSeries} para ${selection.isla}, ${formatDate(selection.fecha)}. Nubosidad ${selection.nubosidad_pct}%, aptitud ${selection.aptitud_pct}%.`
+        ? `Gráfico de ${selectedSeries} para ${selection.isla}, ${dates.length} ${isMonthlyAverage ? "promedios mensuales" : "pasadas"}. Selección: ${formatDate(selection.fecha)}.`
         : `Gráfico de ${selectedSeries} para ${dates.length} ${isMonthlyAverage ? "promedios mensuales" : "pasadas"}, del ${isMonthlyAverage ? formatMonth(dates[0]) : formatDate(dates[0])} al ${isMonthlyAverage ? formatMonth(dates.at(-1)) : formatDate(dates.at(-1))}.`
       : "Gráfico sin pasadas coincidentes con los filtros seleccionados."
   );
   chartSelection.textContent = selection
-    ? `${selection.isla} · ${formatDate(selection.fecha)} · ${selection.plataforma} · Índice ${selection.indice_acumulacion}/100`
+    ? `Tendencia de ${selection.isla} · ${visiblePasses.length} ${isMonthlyAverage ? "promedios mensuales" : "pasadas"} · Selección: ${formatDate(selection.fecha)} · ${selection.plataforma} · Índice ${selection.indice_acumulacion}/100`
     : isMonthlyAverage
       ? `Promedios mensuales (resumen, no nuevas observaciones) · ${passes.length} ${passes.length === 1 ? "pasada filtrada" : "pasadas filtradas"}`
       : `Tendencia por pasada · ${passes.length} ${passes.length === 1 ? "registro" : "registros"} filtrados`;
   chartReset.hidden = !selection;
-  chartAggregationFilter.disabled = Boolean(selection);
+  chartAggregationFilter.disabled = false;
   trendEmptyState.hidden = visiblePasses.length > 0;
   chart.update();
 }
