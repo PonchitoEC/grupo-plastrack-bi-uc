@@ -22,6 +22,8 @@ const suitabilityLegendEntry = document.querySelector("#suitability-legend-entry
 
 const map = L.map("map", { scrollWheelZoom: false, zoomControl: true }).setView([-0.8, -90.7], 7);
 const mapContainer = map.getContainer();
+map.createPane("heatmapPane");
+map.getPane("heatmapPane").style.zIndex = 350;
 mapContainer.addEventListener("click", () => map.scrollWheelZoom.enable());
 document.addEventListener("click", event => {
   if (!(event.target instanceof Node) || !mapContainer.contains(event.target)) {
@@ -223,7 +225,15 @@ function renderMap(passes) {
   }
   if (heatToggle.checked && passes.length) {
     const points = passes.map(pass => [pass.latitud, pass.longitud, Math.max(0.15, pass.indice_acumulacion / 100)]);
-    heatLayer = L.heatLayer(points, { radius: 38, blur: 28, maxZoom: 10, gradient: { 0.25: "#e9c873", 0.65: "#e18268", 1: "#d65f50" } }).addTo(map);
+    heatLayer = L.heatLayer(points, {
+      pane: "heatmapPane",
+      radius: 42,
+      blur: 18,
+      minOpacity: 0.35,
+      max: 0.9,
+      maxZoom: 10,
+      gradient: { 0: "#fde047", 0.4: "#fb923c", 0.7: "#ef4444", 1: "#991b1b" }
+    }).addTo(map);
   }
   if (heatToggle.checked && passes.length) {
     if (!heatLegend) {
