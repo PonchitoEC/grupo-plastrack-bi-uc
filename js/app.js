@@ -325,7 +325,7 @@ function renderTable(passes) {
 }
 
 function updateDashboard() {
-  renderKpis(filteredPasses);
+  renderKpis(selectedPass ? [selectedPass] : filteredPasses);
   renderMap(filteredPasses);
   renderChart(filteredPasses, selectedPass);
   renderTable(filteredPasses);
