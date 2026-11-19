@@ -35,13 +35,14 @@
       <section class="filter-panel" aria-label="Filtros de pasadas">
         <div class="filter-heading">
           <div><p class="filter-kicker">EXPLORACIÓN DINÁMICA</p><h2>Filtrar pasadas</h2></div>
-          <span class="filter-hint"><span class="filter-live-dot" aria-hidden="true"></span>Resultados en tiempo real</span>
+          <span class="filter-hint">Selecciona los criterios y pulsa «Filtrar»</span>
         </div>
         <div class="filter-controls">
           <label class="filter-field">DESDE<input id="filter-date-from" type="date" aria-label="Fecha inicial"></label>
           <label class="filter-field">HASTA<input id="filter-date-to" type="date" aria-label="Fecha final"></label>
           <label class="filter-field">ISLA<select id="filter-island" aria-label="Filtrar por isla"><option value="">Todas las islas</option></select></label>
           <label class="filter-field">PLATAFORMA<select id="filter-platform" aria-label="Filtrar por plataforma"><option value="">Todas las plataformas</option></select></label>
+          <button class="filter-apply" id="apply-filters" type="button">Filtrar</button>
           <button class="filter-reset" id="reset-filters" type="button"><span aria-hidden="true">↺</span>Limpiar filtros</button>
         </div>
         <p class="selection-summary" id="selection-summary" aria-live="polite">Cargando pasadas…</p>
@@ -91,7 +92,7 @@
       <section class="panel table-panel" aria-labelledby="table-title">
         <div class="panel-heading table-heading"><div><p class="panel-kicker">REGISTRO DE ESCENAS</p><h2 id="table-title">Pasadas recientes</h2><p class="data-caption">15 pasadas simuladas de Sentinel-2 sobre Galápagos · <a href="data_copernicus_sample.json" target="_blank" rel="noreferrer">Ver datos JSON ↗</a></p></div><span class="result-count" id="result-count">15 registros</span></div>
         <div class="table-scroll"><table><thead><tr><th>FECHA</th><th>ID DE PASADA</th><th>PLATAFORMA</th><th>ISLA</th><th>NUBOSIDAD</th><th>APTITUD</th><th>ÍNDICE*</th></tr></thead><tbody id="pass-table-body"></tbody></table>
-          <div class="empty-state" id="empty-state" hidden><span aria-hidden="true">⌕</span><strong>Sin datos para esta selección</strong><p>Ajusta los criterios o usa «Limpiar filtros» para ver los registros.</p></div>
+          <div class="empty-state" id="empty-state" hidden><span aria-hidden="true">⌕</span><strong>Sin datos para esta selección</strong><p>Ajusta los criterios y pulsa «Filtrar», o usa «Limpiar filtros» para ver los registros.</p></div>
         </div>
         <p class="table-footnote">* Índice ficticio e ilustrativo; no equivale a una detección de plástico.</p>
       </section>

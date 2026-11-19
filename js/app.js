@@ -7,6 +7,7 @@ const dateFromFilter = document.querySelector("#filter-date-from");
 const dateToFilter = document.querySelector("#filter-date-to");
 const islandFilter = document.querySelector("#filter-island");
 const platformFilter = document.querySelector("#filter-platform");
+const applyFiltersButton = document.querySelector("#apply-filters");
 const resetFilters = document.querySelector("#reset-filters");
 const trendEmptyState = document.querySelector("#trend-empty-state");
 const chartSelection = document.querySelector("#chart-selection");
@@ -344,6 +345,13 @@ function updateDashboard() {
 function applyFilters() {
   const from = dateFromFilter.value;
   const to = dateToFilter.value;
+  if (from && to && from > to) {
+    dateFromFilter.setCustomValidity("La fecha inicial debe ser anterior o igual a la fecha final.");
+    dateFromFilter.reportValidity();
+    selectionSummary.textContent = "La fecha inicial no puede ser posterior a la fecha final.";
+    return;
+  }
+  dateFromFilter.setCustomValidity("");
   const island = islandFilter.value;
   const platform = platformFilter.value;
   filteredPasses = allPasses.filter(pass =>
@@ -414,13 +422,18 @@ chartSeriesFilter.addEventListener("change", () => renderChart(filteredPasses, s
 chartAggregationFilter.addEventListener("change", () => renderChart(filteredPasses, selectedPass));
 
 for (const filter of [dateFromFilter, dateToFilter, islandFilter, platformFilter]) {
-  filter.addEventListener(filter.type === "date" ? "input" : "change", applyFilters);
+  filter.addEventListener(filter.type === "date" ? "input" : "change", () => {
+    dateFromFilter.setCustomValidity("");
+    selectionSummary.textContent = "Criterios modificados. Pulsa «Filtrar» para actualizar los resultados.";
+  });
 }
+applyFiltersButton.addEventListener("click", applyFilters);
 resetFilters.addEventListener("click", () => {
   dateFromFilter.value = dateFromFilter.min;
   dateToFilter.value = dateToFilter.max;
   islandFilter.value = "";
   platformFilter.value = "";
+  dateFromFilter.setCustomValidity("");
   applyFilters();
 });
 
